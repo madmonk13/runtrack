@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0d12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Runtrack</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h3l2-6 4 12 3-9 2 3h4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Runtrack
+  </div>
+  <span id="status" class="chip">Idle</span>
+</header>
+
+<main>
+  <section class="card hero" id="hero">
+    <div class="tempo">
+      <div class="big">
+        <div class="bpm" id="musicBpm">120</div>
+        <div class="unit">music BPM</div>
+      </div>
+      <div class="side">
+        <div class="kv"><span>Your pace</span><b id="paceBpm">—</b></div>
+        <div class="kv"><span>Source</span><b id="srcLabel">—</b></div>
+        <div class="kv"><span>Difference</span><b id="diffLabel">—</b></div>
+      </div>
+    </div>
+    <div class="meter"><div class="meter-fill" id="avgFill"></div></div>
+    <div class="meter-label" id="avgLabel">Averaging window empty</div>
+    <div class="steps" id="steps"></div>
+    <div class="pos" id="posLabel">Bar — · Phrase —</div>
+    <div class="actions">
+      <button id="playBtn" class="play">Start</button>
+      <button id="tapBtn" class="tap">TAP</button>
+    </div>
+    <div class="note" id="syncNote">Press Start, then walk or run. Use TAP (or the T key) to test paces.</div>
+  </section>
+
+  <section class="card">
+    <h2>Now playing</h2>
+    <div class="np">
+      <div><span>Key</span><b id="npKey">—</b></div>
+      <div><span>Chord</span><b id="npChord">—</b></div>
+      <div><span>Energy</span><b><span class="bar"><i id="npEnergy"></i></span> <em id="npEnergyPct">—</em></b></div>
+    </div>
+    <p class="small" id="npLayers"></p>
+    <p class="small accent" id="npNext"></p>
+  </section>
+
+  <section class="card">
+    <h2>Context</h2>
+    <div class="grid" id="ctxGrid"></div>
+    <div class="controls" id="grp-context"></div>
+  </section>
+
+  <section class="card">
+    <h2>Tempo sync</h2>
+    <div class="controls" id="grp-tempo"></div>
+  </section>
+
+  <section class="card">
+    <h2>Motion sensor</h2>
+    <canvas id="motionCanvas" height="80"></canvas>
+    <p class="small" id="motionStatus">Sensor not started.</p>
+    <div class="controls" id="grp-motion"></div>
+  </section>
+
+  <section class="card">
+    <h2>Music</h2>
+    <div class="controls" id="grp-music"></div>
+  </section>
+
+  <section class="card">
+    <h2>Mix</h2>
+    <div class="controls" id="grp-mix"></div>
+  </section>
+
+  <section class="card">
+    <h2>Change log</h2>
+    <ol class="log" id="log"></ol>
+  </section>
+</main>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

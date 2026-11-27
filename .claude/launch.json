@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "runtrack", "runtimeExecutable": "python3", "runtimeArgs": ["-m", "http.server", "8793", "--directory", "/Volumes/Documents/Dev/runtrack"], "port": 8793 }
+  ]
+}
