@@ -227,6 +227,7 @@ engine.onStep = (s, t, bpm) => queue.push({ s, t, bpm });
 
 $('#playBtn').addEventListener('click', () => {
   if (engine.playing) {
+    exitPocket();
     engine.stop();
     queue.length = 0;
     if (silentEl) silentEl.pause();
@@ -272,7 +273,79 @@ $('#tapBtn').addEventListener('pointerdown', tap);
 window.addEventListener('keydown', (e) => {
   if (e.repeat || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
   if (e.key === 't' || e.key === 'T') tap();
+  if (e.key === 'Escape') exitPocket();
 });
+
+// ---------------- pocket mode ----------------
+// Locking the phone stops devicemotion events, so tempo sync dies. Pocket mode is the
+// alternative to locking: a black screen (pixels off on OLED) that holds the wake lock
+// and ignores touches until a deliberate long press.
+
+const pocketEl = $('#pocket');
+const HOLD_MS = 1500;
+let pocket = false;
+let hold = null;      // the long press in progress: { id, x, y, t0, raf }
+let driftTimer = 0;
+
+function enterPocket() {
+  if (pocket || !engine.playing) return;
+  pocket = true;
+  pocketEl.hidden = false;
+  document.body.classList.add('pocketed');
+  keepAwake();
+  // Android hides the system bars too. iPhone Safari has no element fullscreen, so this is a no-op there.
+  const root = document.documentElement;
+  try { root.requestFullscreen?.({ navigationUI: 'hide' })?.catch(() => {}); } catch (e) { /* ignore */ }
+  // Nudge the dim text around now and then so it never sits in one spot for a whole run.
+  const drift = () => { $('#pocketInfo').style.transform = `translate(${Math.round((Math.random() - 0.5) * 120)}px, ${Math.round((Math.random() - 0.5) * 240)}px)`; };
+  drift();
+  driftTimer = setInterval(drift, 60000);
+  log('Pocket mode on');
+}
+
+function exitPocket() {
+  if (!pocket) return;
+  pocket = false;
+  cancelHold();
+  clearInterval(driftTimer);
+  pocketEl.hidden = true;
+  document.body.classList.remove('pocketed');
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  log('Pocket mode off');
+}
+
+function cancelHold() {
+  if (!hold) return;
+  cancelAnimationFrame(hold.raf);
+  hold = null;
+  $('#pocketHold').style.width = '0';
+}
+
+pocketEl.addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  // A second contact during a hold looks like fabric, not a finger: start over.
+  if (hold) { cancelHold(); return; }
+  hold = { id: e.pointerId, x: e.clientX, y: e.clientY, t0: performance.now(), raf: 0 };
+  const tick = () => {
+    if (!hold) return;
+    const p = (performance.now() - hold.t0) / HOLD_MS;
+    $('#pocketHold').style.width = `${Math.min(100, p * 100)}%`;
+    if (p >= 1) exitPocket();
+    else hold.raf = requestAnimationFrame(tick);
+  };
+  hold.raf = requestAnimationFrame(tick);
+});
+pocketEl.addEventListener('pointermove', (e) => {
+  if (hold && e.pointerId === hold.id && Math.hypot(e.clientX - hold.x, e.clientY - hold.y) > 30) cancelHold();
+});
+for (const type of ['pointerup', 'pointercancel']) {
+  pocketEl.addEventListener(type, (e) => { if (hold && e.pointerId === hold.id) cancelHold(); });
+}
+// Block iOS callouts, double-tap zoom and scrolling underneath.
+pocketEl.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
+pocketEl.addEventListener('contextmenu', (e) => e.preventDefault());
+
+$('#pocketBtn').addEventListener('click', enterPocket);
 
 // ---------------- settings UI ----------------
 
@@ -346,6 +419,12 @@ function updateText() {
   const playing = engine.playing;
   $('#status').textContent = playing ? `${Math.round(engine.bpm)} BPM` : 'Idle';
   $('#status').classList.toggle('live', playing);
+  $('#pocketBtn').disabled = !playing;
+  if (pocket) {
+    $('#pocketBpm').textContent = `${Math.round(engine.bpm)} BPM`;
+    $('#pocketWarn').textContent = wakeLock ? ''
+      : 'Screen wake lock unavailable. The phone may auto-lock and pause tempo sync. Raise Auto-Lock in Settings.';
+  }
   $('#paceBpm').textContent = est.bpm ? `${est.bpm.toFixed(1)} BPM` : '—';
   $('#srcLabel').textContent = est.src ? (est.src === 'tap' ? 'Tap' : 'Motion') : 'none';
   const diff = est.bpm ? est.bpm - engine.targetBpm : null;
@@ -416,11 +495,12 @@ function frame() {
     const t = engine.ctx.currentTime;
     let ev = null;
     while (queue.length && queue[0].t <= t) ev = queue.shift();
-    if (ev && engine.playing) showStep(ev);
+    if (ev && engine.playing && !pocket) showStep(ev);
   }
+  // In pocket mode the dashboard is covered, so skip the per-frame drawing to save battery.
   const p = performance.now();
-  if (p - lastText > 120) { updateText(); lastText = p; }
-  drawMotion();
+  if (p - lastText > (pocket ? 1000 : 120)) { updateText(); lastText = p; }
+  if (!pocket) drawMotion();
   requestAnimationFrame(frame);
 }
 

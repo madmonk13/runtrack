@@ -39,6 +39,7 @@
       <button id="playBtn" class="play">Start</button>
       <button id="tapBtn" class="tap">TAP</button>
     </div>
+    <button id="pocketBtn" class="pocket" disabled>Pocket mode</button>
     <div class="note" id="syncNote">Press Start, then walk or run. Use TAP (or the T key) to test paces.</div>
   </section>
 
@@ -86,6 +87,15 @@
     <ol class="log" id="log"></ol>
   </section>
 </main>
+
+<div id="pocket" class="pocket-screen" hidden>
+  <div class="pocket-info" id="pocketInfo">
+    <div class="pocket-bpm" id="pocketBpm">—</div>
+    <div class="pocket-hint">Hold anywhere to exit</div>
+    <div class="pocket-hold"><i id="pocketHold"></i></div>
+    <div class="pocket-warn" id="pocketWarn"></div>
+  </div>
+</div>
 
 <script type="module" src="js/main.js"></script>
 </body>

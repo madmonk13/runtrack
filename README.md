@@ -7,19 +7,24 @@ shape the harmony and arrangement.
 
 No build step, dependencies or API keys. It's plain ES modules, Web Audio, and Open-Meteo for weather.
 
-## Run
+## Demo
 
-```bash
-python3 -m http.server 8793
-```
+**[madmonk13.github.io/runtrack](https://madmonk13.github.io/runtrack/)**
 
-Open http://localhost:8793. On a desktop there is no motion sensor, so use **TAP** (or the
-`T` key) to set the pace.
+Open it on your phone and press **Start**. On iOS, Start asks for motion permission. The app
+keeps the screen awake while it plays, because iOS suspends web audio and sensors when the
+screen locks. On a desktop there's no motion sensor, so use **TAP** (or the `T` key) to set
+the pace.
 
-**On a phone:** motion and location APIs only work over HTTPS. Serve the folder over
-HTTPS. One way is a tunnel such as `cloudflared tunnel --url http://localhost:8793`. Another is to push it to
-GitHub Pages. On iOS, Start asks for motion permission. The app keeps the screen awake
-while it plays, because iOS suspends web audio and sensors when the screen locks.
+### Pocket mode
+
+Browsers stop sending motion events to a page once the phone is locked, so locking the phone
+stops tempo sync. While music plays, tap **Pocket mode** instead of locking. It blacks out the
+screen (on OLED phones those pixels are off), keeps the wake lock, and ignores touches, so the
+phone can go in a pocket with the sensor still running. To exit, **hold anywhere for 1.5 s**
+(`Esc` on a desktop). A press that moves, or a second touch, cancels the hold. On Android it
+also goes fullscreen. If the browser won't grant a wake lock, a note says so; raise Auto-Lock in
+the phone's settings.
 
 ## Files
 
